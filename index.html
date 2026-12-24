@@ -25,3 +25,158 @@ function discard(){if(!did||sel<0||turn!==0)return;top=h[0].splice(sel,1)[0];sel
 function bot(){if(ended||turn===0)return;if(!wall.length){ended=true;log('Taşlar bitti.');render();return}let a=h[turn];if(top&&Math.random()<.25){a.push(top);top=null}else a.push(wall.pop());let idx=botDiscard(a);top=a.splice(idx,1)[0];sort(a);log('Rakip '+turn+' taş çekti ve '+name(top)+' attı.');turn=(turn+1)%4;render();if(turn!==0)setTimeout(bot,650)}
 function botDiscard(a){let score=a.map(t=>{if(t.fake)return -5;if(t.wild)return -9;let near=a.some(x=>x!==t&&!x.fake&&x.c===t.c&&Math.abs(x.n-t.n)<=2);let set=a.some(x=>x!==t&&!x.fake&&x.n===t.n&&x.c!==t.c);return (near?3:0)+(set?2:0)+Math.random()});return score.indexOf(Math.min(...score))}
 document.getElementById('modal').classList.remove('hidden');
+<script>
+const C = ['red', 'blue', 'black', 'yellow'];
+const CN = ['Kırmızı', 'Mavi', 'Siyah', 'Sarı'];
+
+let wall = [], h = [[], [], [], []], top = null, turn = 0, sel = -1, did = false, ind = null, ended = false;
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function deck() {
+  const a = [];
+  for (let c = 0; c < 4; c++) {
+    for (let n = 1; n <= 13; n++) {
+      a.push({ c, n, fake: false }, { c, n, fake: false });
+    }
+  }
+  a.push({ fake: true, t: 'fake' }, { fake: true, t: 'fake' });
+  return shuffle(a);
+}
+
+function name(t) {
+  return t.fake ? 'Sahte Okey' : (t.wild ? 'Okey' : `${CN[t.c]} ${t.n}`);
+}
+
+function sort(a) {
+  a.sort((x, y) => (x.fake ? 79 : x.c) - (y.fake ? 79 : y.c) || ((x.n || 0) - (y.n || 0)));
+}
+
+window.beginOkeyGame = function () {
+  try {
+    document.getElementById('modal').classList.add('hidden');
+    newGame();
+  } catch (e) {
+    document.getElementById('status').textContent = 'Oyun başlatılırken hata oluştu';
+    console.error(e);
+    alert('Oyun başlatılırken hata oluştu: ' + e.message);
+  }
+};
+
+function newGame() {
+  wall = deck();
+  h = [[], [], [], []];
+  for (let i = 0; i < 14; i++) {
+    for (let p = 0; p < 4; p++) h[p].push(wall.pop());
+  }
+  h[0].push(wall.pop());
+  ind = wall.pop();
+  const okey = { c: ind.c, n: ind.n === 13 ? 1 : ind.n + 1 };
+  wall.forEach((t) => {
+    if (!t.fake && t.c === okey.c && t.n === okey.n) t.wild = true;
+  });
+  sort(h[0]);
+  top = null;
+  sel = -1;
+  did = false;
+  ended = false;
+  log('Yeni oyun. Gösterge: ' + name(ind));
+  render();
+}
+
+function log(s) {
+  const el = document.getElementById('log');
+  if (el) el.innerHTML += `<div>${s}</div>`;
+}
+
+function render() {
+  for (let i = 1; i < 4; i++) {
+    const el = document.getElementById('s' + i);
+    if (el) el.textContent = `Rakip ${i} · ${h[i].length} taş`;
+  }
+  const handEl = document.getElementById('hand');
+  if (handEl) {
+    handEl.className = 'hand' + (turn === 0 ? ' active' : '');
+    handEl.innerHTML = h[0].map((t, i) => {
+      const cls = `tile ${t.fake ? 'fake' : ''} ${t.wild ? 'wild' : ''} C${t.c ?? ''} ${sel === i ? 'sel' : ''}`;
+      const label = t.fake ? 'FAKE' : (t.wild ? 'OKEY' : `${CN[t.c]?.[0] ?? ''}${t.n}`);
+      return `<div class="${cls}" onclick="pick(${i})">${label}</div>`;
+    }).join('');
+  }
+  const cnt = document.getElementById('count');
+  if (cnt) cnt.textContent = h[0].length;
+  const wallEl = document.getElementById('wall');
+  if (wallEl) wallEl.innerHTML = `${wall.length} <small>taş</small>`;
+  const indEl = document.getElementById('indicator');
+  if (indEl && ind) indEl.innerHTML = `<span>Gösterge: ${name(ind)}</span>`;
+  const st = document.getElementById('status');
+  if (st && !ended) st.textContent = turn === 0 ? 'Sıra sende' : 'Rakip oynuyor';
+  const dw = document.getElementById('drawWall');
+  const dd = document.getElementById('drawDiscard');
+  const disc = document.getElementById('discard');
+  if (dw) dw.disabled = turn !== 0 || did || ended || !wall.length;
+  if (dd) dd.disabled = turn !== 0 || did || ended || !top;
+  if (disc) disc.disabled = turn !== 0 || !did || ended || sel < 0;
+}
+
+window.pick = function (i) {
+  if (turn !== 0 || ended) return;
+  sel = sel === i ? -1 : i;
+  render();
+};
+
+window.drawWall = function () {
+  if (turn !== 0 || did || !wall.length) return;
+  h[0].push(wall.pop());
+  did = true;
+  log('Ortadan taş çektin.');
+  render();
+};
+
+window.drawDiscard = function () {
+  if (turn !== 0 || did || !top) return;
+  h[0].push(top);
+  top = null;
+  did = true;
+  log('Yerden taşı aldın.');
+  render();
+};
+
+window.discard = function () {
+  if (turn !== 0 || !did || sel < 0) return;
+  const [t] = h[0].splice(sel, 1);
+  top = t;
+  sel = -1;
+  did = false;
+  turn = 1;
+  log('Taş attın: ' + name(t));
+  render();
+  setTimeout(bot, 650);
+};
+
+function bot() {
+  if (ended) return;
+  if (!wall.length) {
+    ended = true;
+    document.getElementById('status').textContent = 'Oyun bitti: taşlar bitti.';
+    render();
+    return;
+  }
+  h[turn].push(wall.pop());
+  const idx = Math.floor(Math.random() * h[turn].length);
+  const [t] = h[turn].splice(idx, 1);
+  top = t;
+  log(`Rakip ${turn} taş çekti ve ${name(t)} attı.`);
+  turn = (turn + 1) % 4;
+  render();
+  if (turn !== 0) setTimeout(bot, 650);
+}
+
+window.newGame = newGame;
+</script>
