@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a6615d">
+<title>Lora Game</title>
+<style>
+:root{--rose:#a6615d;--rose2:#7f4544;--cream:#fbf6f0;--ink:#332725;--muted:#806f69;--gold:#c99b54}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#7e4445,#a6615d);color:#fff;padding:24px 18px 30px;border-radius:0 0 28px 28px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:3px;font-size:24px}.tag{font-size:11px;letter-spacing:2px;opacity:.85}
+.pill{background:#ffffff20;border:1px solid #ffffff55;padding:8px 12px;border-radius:99px;font-size:12px}
+h1{font-size:27px;line-height:1.12;margin:26px 0 8px}.sub{opacity:.88;font-size:14px;margin:0}
+.points{margin-top:20px;background:#fff;color:var(--ink);border-radius:17px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 22px #4c25251c}
+.points strong{font-size:23px;color:var(--rose)}main{padding:22px 0 40px}.section{display:flex;justify-content:space-between;align-items:end;margin:20px 2px 12px}.section h2{font-size:17px;margin:0}.section small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.game{background:#fff;border:1px solid #eee2da;border-radius:18px;padding:15px;text-align:left;min-height:116px;cursor:pointer;color:var(--ink);box-shadow:0 4px 14px #5b3b3010;transition:.15s}
+.game:active{transform:scale(.98)}.emoji{font-size:27px}.game b{display:block;margin:7px 0 3px}.game span:last-child{font-size:12px;color:var(--muted)}
+.game.feature{border-color:#d9b7a7;background:#fffaf6}
+.panel{margin-top:17px;background:#fff;border:1px solid #eee2da;border-radius:20px;padding:18px;box-shadow:0 4px 14px #5b3b3010}
+.panel h3{margin:0 0 8px;font-size:18px}.muted{color:var(--muted);font-size:13px}
+button,.btn{border:0;background:var(--rose);color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer}
+button.secondary{background:#f2e8e2;color:var(--rose2)}button:disabled{opacity:.45}
+input{width:100%;padding:12px;border:1px solid #e3d3ca;border-radius:11px;font:inherit;margin:8px 0}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}
+.option{display:block;width:100%;text-align:left;margin:8px 0;background:#f7f0eb;color:var(--ink);border:1px solid #eadbd2}
+.option.correct{background:#e5f3e9;border-color:#8bc49a}.option.wrong{background:#fae7e5;border-color:#d99b96}
+.scratch{height:145px;border-radius:15px;background:linear-gradient(135deg,#c99b54,#f1d99e);display:grid;place-items:center;color:#533c20;font-weight:900;font-size:22px;margin:14px 0;cursor:pointer;text-align:center;padding:15px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.hidden{display:none}.back{background:transparent;color:var(--rose);padding:5px 0;margin-bottom:10px}
+.notice{background:#fff4dc;color:#75521d;border-radius:12px;padding:11px;font-size:12px;line-height:1.45;margin-top:14px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.game{min-height:130px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><div class="brand">LORA GAME</div><div class="tag">LORA ÇİKOLATA & KAHVE</div></div><div class="pill">QR ile katıl</div></div>
+ <h1>Kahveni al,<br>oyununu seç!</h1><p class="sub">Arkadaşlarınla eğlen, yarışmalara katıl, sürpriz ödüller keşfet.</p>
+ <div class="points"><div><div class="muted">Senin Lora puanın</div><strong id="points">0 puan</strong></div><div style="font-size:25px">🎁</div></div>
+</div></header>
+<main class="wrap">
+ <div id="home">
+  <div class="section"><h2>Oyunlar</h2><small>İlk sürüm · Ön izleme</small></div>
+  <div class="grid">
+   <button class="game feature" onclick="openGame('quiz')"><span class="emoji">🧠</span><b>Bilgi Yarışı</b><span>Bilgini test et · Puan kazan</span></button>
+   <button class="game feature" onclick="openGame('word')"><span class="emoji">🔤</span><b>Kelime Oyunu</b><span>Gizli kelimeyi bul</span></button>
+   <button class="game feature" onclick="openGame('scratch')"><span class="emoji">🎟️</span><b>Kazı Kazan</b><span>Sürprizini keşfet</span></button>
+   <button class="game" onclick="openGame('chess')"><span class="emoji">♟️</span><b>Satranç</b><span>Yakında · Çok oyunculu</span></button>
+   <button class="game" onclick="openGame('backgammon')"><span class="emoji">🎲</span><b>Tavla</b><span>Yakında · Masada veya online</span></button>
+   <button class="game" onclick="openGame('okey')"><span class="emoji">🀄</span><b>Okey</b><span>Yakında · Masada veya online</span></button>
+   <button class="game" onclick="openGame('pisti')"><span class="emoji">🂡</span><b>Pişti</b><span>Yakında · Masada veya online</span></button>
+   <button class="game" onclick="openGame('kids')"><span class="emoji">🧩</span><b>Çocuk Oyunları</b><span>Yakında · Eğlenerek öğren</span></button>
+  </div>
+  <div class="panel"><h3>✨ Lora'da ödül zamanı</h3><p class="muted">Oyunlara katıl, puanlarını biriktir. Ödül ve kampanyalar işletme tarafından duyurulur.</p><button onclick="openGame('rewards')">Ödülleri gör</button></div>
+  <div class="notice">Bu, Lora Game'in ilk arayüz prototipidir. Puanlar şu anda yalnızca bu tarayıcıda örnek olarak saklanır; gerçek ödül doğrulaması ve çok oyunculu oyunlar sunucu bağlantısı gerektirir.</div>
+ </div>
+ <div id="game" class="panel hidden"></div>
+</main>
+<footer> LORA GAME · Lora Çikolata & Kahve<br>İyi eğlenceler ☕</footer>
+<script>
+let pts=Number(localStorage.getItem('lora_demo_points')||0);
+function renderPoints(){document.getElementById('points').textContent=pts+' puan'}
+function addPoints(n){pts+=n;localStorage.setItem('lora_demo_points',pts);renderPoints()}
+function openGame(id){document.getElementById('home').classList.add('hidden');let p=document.getElementById('game');p.classList.remove('hidden');
+const back='<button class="back" onclick="goHome()">← Oyunlara dön</button>';
+const pages={
+quiz:back+'<h3>🧠 Lora Bilgi Yarışı</h3><p class="muted">Doğru cevap başına 10 demo puan kazan.</p><div id="quizArea"></div>',
+word:back+'<h3>🔤 Kelime Oyunu</h3><p class="muted">İpucu: Kahvenin yanında çok sevilir. 5 harf.</p><input id="wordInput" maxlength="12" placeholder="Kelimeyi yaz"><button onclick="checkWord()">Kontrol et</button><p id="wordMsg" class="muted"></p>',
+scratch:back+'<h3>🎟️ Lora Kazı Kazan</h3><p class="muted">Kartı aç ve bugünkü sürprizini gör.</p><div class="scratch" id="scratch" onclick="revealScratch()">KARTI AÇMAK İÇİN DOKUN ✨</div><p id="scratchMsg" class="muted"></p>',
+chess:back+'<h3>♟️ Satranç</h3><p class="muted">Satranç oyunu çok yakında Lora Game\'de.</p><div class="notice">İlk sürümde hamle kuralları, oda oluşturma ve rakip bağlantısı hazırlanacak.</div>',
+backgammon:back+'<h3>🎲 Tavla</h3><p class="muted">Aynı masada veya internet üzerinden rakibinle oynayabileceksin.</p><div class="notice">Çok oyunculu oda sistemi sonraki geliştirme aşamasında.</div>',
+okey:back+'<h3>🀄 Okey</h3><p class="muted">Dört kişilik masanı kur, arkadaşlarını davet et veya online rakip bul.</p><div class="notice">Okey için gerçek zamanlı oyun sunucusu ve oda yönetimi kurulacak.</div>',
+pisti:back+'<h3>🂡 Pişti</h3><p class="muted">Arkadaşlarınla veya online rakiplerle kartlarını oyna.</p><div class="notice">Çok oyunculu kart masası sonraki aşamada.</div>',
+kids:back+'<h3>🧩 Çocuk Oyunları</h3><p class="muted">Hafıza, eşleştirme, renkler ve basit matematik oyunları yakında.</p>',
+rewards:back+'<h3>🎁 Lora Ödülleri</h3><p class="muted">Mevcut demo puanın: <b>'+pts+'</b></p><p class="muted">Ödül kataloğu ve kasada tek kullanımlık kod doğrulaması yönetim paneliyle etkinleştirilecek.</p>'
+};
+p.innerHTML=pages[id]||pages.home;
+if(id==='quiz')startQuiz();
+}
+function goHome(){document.getElementById('game').classList.add('hidden');document.getElementById('home').classList.remove('hidden')}
+const questions=[{q:'Espresso hangi ülkeyle özdeşleşmiştir?',a:['İtalya','Japonya','Meksika'],c:0},{q:'Satrançta oyuna hangi renk başlar?',a:['Siyah','Beyaz','İkisi aynı anda'],c:1},{q:'Kakao hangi bitkiden elde edilir?',a:['Kahve ağacı','Kakao ağacı','Çay bitkisi'],c:1}];
+let qi=0,score=0;
+function startQuiz(){qi=0;score=0;showQuestion()}
+function showQuestion(){let el=document.getElementById('quizArea');if(qi>=questions.length){el.innerHTML='<h3>Yarışma tamamlandı! 🎉</h3><p class="muted">'+score+' doğru cevap · '+(score*10)+' demo puan</p><button onclick="startQuiz()">Yeniden oyna</button>';addPoints(score*10);return}
+let q=questions[qi];el.innerHTML='<p><b>'+(qi+1)+'. '+q.q+'</b></p>'+q.a.map((a,i)=>'<button class="option" onclick="answer('+i+')">'+a+'</button>').join('')+'<p class="muted">'+(qi+1)+' / '+questions.length+'</p>'}
+function answer(i){if(i===questions[qi].c){score++;}qi++;showQuestion()}
+function checkWord(){let v=(document.getElementById('wordInput').value||'').trim().toLocaleLowerCase('tr-TR');let m=document.getElementById('wordMsg');if(v==='pasta'){m.textContent='Harika! 20 demo puan kazandın. 🎉';addPoints(20)}else m.textContent='Bir daha dene. İpucu: Tatlı menüsünde bulabilirsin.'}
+function revealScratch(){let el=document.getElementById('scratch');if(el.dataset.done)return;el.dataset.done='1';let win=Math.random()<.5;el.textContent=win?'☕ SÜRPRİZ: 10 DEMO PUAN!':'🍀 Bugünlük sürprizin güzel bir gün!';document.getElementById('scratchMsg').textContent=win?'Puanın eklendi. (Demo ödül)':'Yarın tekrar dene!';if(win)addPoints(10)}
+renderPoints();
+</script>
+</body></html>
